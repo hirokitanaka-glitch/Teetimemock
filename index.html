@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>ティータイム｜商談AI提案資料ジェネレーター（モック）</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --panel:#ffffff; --ink:#1c2024; --sub:#6b7280; --line:#e4e7ec;
+    --brand:#0f7b6c; --brand-d:#0a5b50; --brand-l:#e6f4f1;
+    --accent:#c2683b; --accent-l:#fbf0e9;
+    --warn:#b45309; --ok:#0f7b6c; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+
+  /* mock banner */
+  .mockbar{background:#1c2024;color:#fff;padding:6px 20px;font-size:11.5px;letter-spacing:.04em;display:flex;gap:10px;align-items:center}
+  .mockbar b{background:var(--accent);padding:1px 7px;border-radius:3px;font-size:10px;letter-spacing:.08em}
+  .mockbar span{opacity:.65}
+
+  /* layout */
+  .app{display:flex;min-height:calc(100vh - 30px)}
+  .side{width:232px;background:var(--panel);border-right:1px solid var(--line);padding:20px 12px;flex-shrink:0;display:flex;flex-direction:column}
+  .logo{display:flex;align-items:center;gap:9px;padding:0 8px 20px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .logo-mark{width:30px;height:30px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
+  .logo-t{font-weight:700;font-size:14px;line-height:1.25}
+  .logo-t small{display:block;font-weight:400;font-size:10.5px;color:var(--sub)}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:var(--sub);font-weight:500;text-align:left;width:100%}
+  .nav button:hover{background:#f3f4f6;color:var(--ink)}
+  .nav button.on{background:var(--brand-l);color:var(--brand-d);font-weight:600}
+  .nav i{width:18px;text-align:center;font-style:normal;font-size:15px}
+  .nav .badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:0 6px;border-radius:9px;font-weight:600}
+  .side-foot{margin-top:auto;padding:12px 10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sub)}
+  .side-foot .who{display:flex;align-items:center;gap:8px}
+  .av{width:26px;height:26px;border-radius:50%;background:#dde3e1;color:var(--brand-d);display:grid;place-items:center;font-size:11px;font-weight:700}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;gap:14px}
+  .top h1{font-size:17px;font-weight:700}
+  .top p{font-size:12px;color:var(--sub)}
+  .top .sp{margin-left:auto}
+  .body{padding:22px 26px 60px;overflow:auto}
+  .page{display:none}.page.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* atoms */
+  .btn{padding:7px 14px;border-radius:7px;font-weight:600;font-size:13px;border:1px solid var(--line);background:#fff;transition:.12s}
+  .btn:hover{background:#f7f8f9}
+  .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn.pri:hover{background:var(--brand-d)}
+  .btn.acc{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.sm{padding:4px 10px;font-size:12px;border-radius:6px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+  .card-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .card-h h3{font-size:14px;font-weight:700}
+  .card-h .sp{margin-left:auto}
+  .card-b{padding:16px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:11px;font-size:11px;font-weight:600;background:#f1f3f5;color:var(--sub);white-space:nowrap}
+  .tag.g{background:var(--brand-l);color:var(--brand-d)}
+  .tag.a{background:var(--accent-l);color:var(--accent)}
+  .tag.gray{background:#eef0f2;color:#5b636b}
+  .muted{color:var(--sub);font-size:12.5px}
+  .in{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff}
+  .in:focus{outline:2px solid var(--brand-l);border-color:var(--brand)}
+  label.f{display:block;font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:4px;letter-spacing:.02em}
+  .fr{margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+  /* dashboard */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;box-shadow:var(--shadow)}
+  .kpi .n{font-size:26px;font-weight:700;letter-spacing:-.02em}
+  .kpi .l{font-size:11.5px;color:var(--sub);font-weight:600}
+  .kpi .d{font-size:11px;color:var(--brand);font-weight:600;margin-top:2px}
+  .flow{display:flex;align-items:stretch;gap:0;margin:6px 0 4px}
+  .fstep{flex:1;background:#fbfcfc;border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+  .fstep .fi{font-size:20px}
+  .fstep .ft{font-weight:700;font-size:12.5px;margin-top:4px}
+  .fstep .fd{font-size:11px;color:var(--sub);line-height:1.5}
+  .farrow{display:grid;place-items:center;color:#c3c9cf;padding:0 8px;font-size:16px}
+
+  /* table */
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;color:var(--sub);font-weight:700;padding:9px 12px;border-bottom:1px solid var(--line);background:#fafbfb;letter-spacing:.03em}
+  td{padding:11px 12px;border-bottom:1px solid #f0f2f4;vertical-align:middle}
+  tr.clk:hover{background:#fafbfb;cursor:pointer}
+  .pname{font-weight:700}
+  .pname small{display:block;font-weight:400;color:var(--sub);font-size:11.5px}
+
+  /* modal */
+  .mask{position:fixed;inset:0;background:rgba(16,24,40,.42);display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow:auto;z-index:50}
+  .mask.on{display:flex}
+  .modal{background:#fff;border-radius:12px;width:100%;max-width:780px;box-shadow:0 20px 40px rgba(16,24,40,.2);animation:pop .18s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.98) translateY(6px)}to{opacity:1;transform:none}}
+  .m-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .m-h h3{font-size:15px;font-weight:700}
+  .m-h .x{margin-left:auto;font-size:20px;color:var(--sub);line-height:1;padding:2px 6px;border-radius:5px}
+  .m-h .x:hover{background:#f1f3f5}
+  .tabs{display:flex;gap:2px;padding:0 20px;border-bottom:1px solid var(--line);background:#fafbfb}
+  .tabs button{padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--brand-d);border-bottom-color:var(--brand)}
+  .m-b{padding:20px;max-height:56vh;overflow:auto}
+  .m-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;background:#fafbfb;border-radius:0 0 12px 12px}
+  .tp{display:none}.tp.on{display:block}
+
+  /* files */
+  .file{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fff}
+  .fico{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+  .fico.pdf{background:#c0392b}.fico.ppt{background:#c2683b}.fico.xls{background:#0f7b6c}
+  .file .fn{font-weight:600;font-size:12.5px}
+  .file .fm{font-size:11px;color:var(--sub)}
+  .file .fa{margin-left:auto;display:flex;gap:6px}
+
+  /* history */
+  .hist{border-left:2px solid var(--line);padding-left:16px;margin-left:5px}
+  .hi{position:relative;padding-bottom:16px}
+  .hi:before{content:'';position:absolute;left:-21px;top:5px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--brand)}
+  .hi.old:before{border-color:#c3c9cf}
+  .hi .ht{font-weight:700;font-size:12.5px}
+  .hi .hm{font-size:11.5px;color:var(--sub)}
+  .hi .hc{font-size:12px;background:#fafbfb;border:1px solid var(--line);border-radius:6px;padding:7px 10px;margin-top:5px}
+
+  /* dropzone */
+  .drop{border:2px dashed #cfd6dc;border-radius:10px;padding:34px;text-align:center;background:#fbfcfc;transition:.15s}
+  .drop:hover{border-color:var(--brand);background:var(--brand-l)}
+  .drop .di{font-size:34px}
+  .drop .dt{font-weight:700;margin-top:6px}
+  .drop .dd{font-size:12px;color:var(--sub)}
+
+  /* progress */
+  .steps{display:flex;flex-direction:column;gap:0}
+  .st{display:flex;gap:12px;padding:9px 0}
+  .st .sc{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--sub);flex-shrink:0;background:#fff}
+  .st.done .sc{background:var(--brand);border-color:var(--brand);color:#fff}
+  .st.run .sc{border-color:var(--brand);border-right-color:transparent;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .st .sl{font-size:12.5px;font-weight:600;color:var(--sub)}
+  .st.done .sl,.st.run .sl{color:var(--ink)}
+  .st .sd{font-size:11.5px;color:var(--sub);font-weight:400}
+
+  /* transcript */
+  .tr{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:12px;background:#fbfcfc}
+  .utt{display:flex;gap:10px;margin-bottom:11px;font-size:12.5px}
+  .utt .tm{color:#9aa2ab;font-size:11px;font-variant-numeric:tabular-nums;flex-shrink:0;padding-top:1px}
+  .utt .sp2{font-weight:700;flex-shrink:0;width:74px}
+  .utt.c .sp2{color:var(--accent)}
+  .utt.s .sp2{color:var(--brand)}
+  .utt .tx{flex:1}
+  .utt mark{background:#fdf0b8;padding:0 2px;border-radius:2px}
+
+  /* needs */
+  .need{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:7px;padding:11px 13px;margin-bottom:9px;background:#fff}
+  .need .nh{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  .need .nt{font-weight:700;font-size:12.5px}
+  .need .nq{font-size:12px;color:var(--sub);font-style:italic;border-left:2px solid var(--line);padding-left:8px;margin-top:5px}
+
+  /* match */
+  .mt{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fff}
+  .mt .mn{font-weight:700;font-size:13px}
+  .mt .mr{font-size:11.5px;color:var(--sub)}
+  .score{margin-left:auto;text-align:right;flex-shrink:0}
+  .score .sv{font-weight:700;font-size:15px;color:var(--brand)}
+  .bar{width:90px;height:5px;background:#eef0f2;border-radius:3px;overflow:hidden;margin-top:3px}
+  .bar i{display:block;height:100%;background:var(--brand);border-radius:3px}
+  .ck{width:16px;height:16px;accent-color:var(--brand)}
+
+  /* genspark toggle */
+  .segwrap{display:flex;gap:0;background:#eef0f2;border-radius:8px;padding:3px;width:fit-content}
+  .segwrap button{padding:6px 16px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--sub)}
+  .segwrap button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .promptbox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.6;background:#1c2024;color:#e6e9ec;border-radius:8px;padding:14px;height:300px;overflow:auto;white-space:pre-wrap;border:none;width:100%;resize:vertical}
+  .note{background:var(--accent-l);border:1px solid #f0dccf;border-radius:8px;padding:10px 12px;font-size:12px;color:#8a4a29}
+  .note b{display:block;margin-bottom:2px}
+  .note.g{background:var(--brand-l);border-color:#c9e5df;color:var(--brand-d)}
+
+  .slides{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .sl2{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+  .sl2 .sp3{aspect-ratio:16/9;background:linear-gradient(135deg,#f7f9f9,#eef3f2);display:grid;place-items:center;color:#b7c0c4;font-size:10px;padding:8px;text-align:center;border-bottom:1px solid var(--line);font-weight:600}
+  .sl2 .sc2{padding:6px 8px;font-size:10.5px;color:var(--sub)}
+  .sl2 .sc2 b{display:block;color:var(--ink);font-size:11px}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#1c2024;color:#fff;padding:9px 18px;border-radius:8px;font-size:12.5px;font-weight:600;opacity:0;transition:.25s;z-index:99}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+  .hr{height:1px;background:var(--line);margin:16px 0}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.slides{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="mockbar"><b>MOCK</b> ティータイム社 商談AI提案資料ジェネレーター <span>／ 画面イメージ確認用のプロトタイプです。データはすべてダミーで、実際の処理は行われません。</span></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-mark">TT</div>
+      <div class="logo-t">Teetime AI<small>提案資料ジェネレーター</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="on" data-p="dash"><i>◇</i>ダッシュボード</button>
+      <button data-p="db"><i>▤</i>商材データベース<span class="badge">6</span></button>
+      <button data-p="rec"><i>♪</i>商談音源・解析</button>
+      <button data-p="gen"><i>✦</i>提案資料生成</button>
+      <button data-p="hist"><i>⏱</i>生成履歴</button>
+    </nav>
+    <div class="side-foot">
+      <div class="who"><div class="av">TT</div><div><div style="font-weight:600;color:var(--ink)">田中 浩樹</div><div>営業部</div></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div><h1 id="ttl">ダッシュボード</h1><p id="sub">商材DBの状態と直近の提案資料生成状況</p></div>
+      <div class="sp"></div>
+      <button class="btn pri" onclick="go('rec')">＋ 新しい商談を解析</button>
+    </header>
+
+    <div class="body">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="page on" id="p-dash">
+        <div class="kpis">
+          <div class="kpi"><div class="l">登録商材</div><div class="n">6</div><div class="d">うち更新待ち 1件</div></div>
+          <div class="kpi"><div class="l">今月の解析商談</div><div class="n">24</div><div class="d">前月比 +38%</div></div>
+          <div class="kpi"><div class="l">生成した提案資料</div><div class="n">19</div><div class="d">平均生成時間 3分12秒</div></div>
+          <div class="kpi"><div class="l">資料作成の削減工数</div><div class="n">47<span style="font-size:14px">h</span></div><div class="d">1件あたり約2.5h削減</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-h"><h3>システム全体フロー</h3><span class="tag gray">4ステップ</span></div>
+          <div class="card-b">
+            <div class="flow">
+              <div class="fstep"><div class="fi">▤</div><div class="ft">① 商材DB</div><div class="fd">商材情報・訴求ポイント・<br>資料ファイルを一元管理<br>（随時アップデート可）</div></div>
+              <div class="farrow">→</div>
+              <div class="fstep"><div class="fi">♪</div><div class="ft">② 商談音源を投入</div><div class="fd">録音をアップロード<br>→ 自動文字起こし</div></div>
+              <div class="farrow">→</div>
+              <div class="fstep"><div class="fi">◈</div><div class="ft">③ AI解析</div><div class="fd">顧客の課題・予算・決裁を抽出<br>→ 最適商材をマッチング</div></div>
+              <div class="farrow">→</div>
+              <div class="fstep"><div class="fi">✦</div><div class="ft">④ Gensparkで生成</div><div class="fd">商材DB＋商談内容から<br>顧客専用の提案資料を出力</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-h"><h3>直近の商談解析</h3><span class="sp"></span><button class="btn sm" onclick="go('rec')">すべて見る</button></div>
+            <div class="card-b" style="padding:0">
+              <table>
+                <tr class="clk" onclick="go('rec')"><td class="pname">株式会社ミナトフーズ<small>7/15 初回商談・42分</small></td><td style="text-align:right"><span class="tag g">解析済</span></td></tr>
+                <tr class="clk" onclick="go('gen')"><td class="pname">グリーンリーフ商事<small>7/14 2回目・55分</small></td><td style="text-align:right"><span class="tag a">資料生成中</span></td></tr>
+                <tr class="clk"><td class="pname">大和ホテルズ<small>7/12 初回商談・38分</small></td><td style="text-align:right"><span class="tag gray">提出済</span></td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>商材DBの更新アラート</h3></div>
+            <div class="card-b">
+              <div class="note"><b>⚠ 価格改定の反映待ち：1件</b>「オフィス向け ティーサーバー Pro」の資料が90日以上更新されていません。最新のパンフレットに差し替えてください。</div>
+              <div style="height:9px"></div>
+              <div class="note g"><b>✓ 直近の更新</b>7/10 「有機和紅茶シリーズ」に導入事例2件を追加（更新者：田中）</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 商材DB ============ -->
+      <section class="page" id="p-db">
+        <div class="card">
+          <div class="card-h">
+            <h3>商材データベース</h3>
+            <span class="tag gray">全6件</span>
+            <span class="sp"></span>
+            <input class="in" style="width:190px" placeholder="商材名・キーワード検索">
+            <select class="in" style="width:130px"><option>すべてのカテゴリ</option><option>茶葉</option><option>機器</option><option>サービス</option></select>
+            <button class="btn pri" onclick="toast('新規商材の登録フォームを開きます（モック）')">＋ 商材を追加</button>
+          </div>
+          <div class="card-b" style="padding:0">
+            <table>
+              <thead><tr><th style="width:32%">商材名</th><th>カテゴリ</th><th>想定顧客</th><th>添付資料</th><th>最終更新</th><th style="width:80px"></th></tr></thead>
+              <tbody id="ptb"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:10px">※ 行をクリックすると商材の詳細・編集画面が開きます。ここで更新した内容は、次回以降の提案資料生成に自動で反映されます。</p>
+      </section>
+
+      <!-- ============ 商談音源 ============ -->
+      <section class="page" id="p-rec">
+        <div class="grid2" style="align-items:start">
+          <div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="card-h"><h3>① 商談音源をアップロード</h3></div>
+              <div class="card-b">
+                <div class="drop" onclick="runAnalyze()">
+                  <div class="di">♪</div>
+                  <div class="dt">音源ファイルをドロップ、またはクリックして選択</div>
+                  <div class="dd">MP3 / M4A / WAV / MP4 ・最大2時間　｜　Zoom・Teams・ICレコーダーの録音に対応</div>
+                </div>
+                <div class="hr"></div>
+                <div class="grid2" style="gap:10px">
+                  <div class="fr" style="margin:0"><label class="f">顧客名</label><input class="in" id="cust" value="株式会社ミナトフーズ"></div>
+                  <div class="fr" style="margin:0"><label class="f">商談種別</label><select class="in"><option>初回商談（ヒアリング）</option><option>2回目以降（提案）</option><option>クロージング</option></select></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h3>② 解析ステータス</h3><span class="sp"></span><span class="tag g" id="stTag" style="display:none">完了</span></div>
+              <div class="card-b">
+                <div class="steps" id="steps">
+                  <div class="st" data-s="1"><div class="sc">1</div><div><div class="sl">音源アップロード</div><div class="sd">meeting_minato_0715.m4a ・42分18秒 ・38.2MB</div></div></div>
+                  <div class="st" data-s="2"><div class="sc">2</div><div><div class="sl">文字起こし（話者分離）</div><div class="sd">営業／顧客を自動判別してテキスト化</div></div></div>
+                  <div class="st" data-s="3"><div class="sc">3</div><div><div class="sl">ニーズ・課題の抽出</div><div class="sd">課題・予算・決裁者・導入時期・懸念点を構造化</div></div></div>
+                  <div class="st" data-s="4"><div class="sc">4</div><div><div class="sl">商材DBとのマッチング</div><div class="sd">登録商材の訴求ポイントと突き合わせてスコアリング</div></div></div>
+                </div>
+                <div class="hr"></div>
+                <button class="btn pri" style="width:100%" id="goGen" disabled onclick="go('gen')">③ 提案資料の生成へ進む →</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="card-h"><h3>文字起こし結果</h3><span class="sp"></span><span class="muted" id="trHint">解析後に表示されます</span></div>
+              <div class="card-b">
+                <div class="tr" id="trBox" style="display:none">
+                  <div class="utt s"><div class="tm">02:14</div><div class="sp2">営業</div><div class="tx">現在、社員食堂やオフィスでのドリンク提供はどうされていますか？</div></div>
+                  <div class="utt c"><div class="tm">02:26</div><div class="sp2">顧客・山田様</div><div class="tx">ペットボトルのお茶を箱で仕入れているんですが、<mark>正直コストがかさんでいて</mark>。あと<mark>ゴミの量がすごくて</mark>、環境の観点でも役員から何とかしろと言われていまして。</div></div>
+                  <div class="utt s"><div class="tm">03:02</div><div class="sp2">営業</div><div class="tx">なるほど。人数規模はどのくらいでしょうか。</div></div>
+                  <div class="utt c"><div class="tm">03:08</div><div class="sp2">顧客・山田様</div><div class="tx"><mark>本社が180名</mark>、あと工場が2拠点で合わせて220名ほどです。</div></div>
+                  <div class="utt c"><div class="tm">11:40</div><div class="sp2">顧客・山田様</div><div class="tx">うちは食品メーカーなので、<mark>お客様や取引先が来社されることも多くて</mark>。応接でお出しするお茶も、正直ちょっと見栄えがしないなと。</div></div>
+                  <div class="utt s"><div class="tm">12:05</div><div class="sp2">営業</div><div class="tx">来客対応もセットで、ということですね。ご予算感はいかがでしょう。</div></div>
+                  <div class="utt c"><div class="tm">12:19</div><div class="sp2">顧客・山田様</div><div class="tx"><mark>月額で30万円以内</mark>であれば、私の決裁で通せます。それを超えると<mark>役員会にかける必要が</mark>あって、そうすると9月の会議まで待ちですね。</div></div>
+                  <div class="utt c"><div class="tm">28:33</div><div class="sp2">顧客・山田様</div><div class="tx">ただ、以前サーバーを入れた時に<mark>メンテナンスが面倒</mark>で結局使わなくなった経緯があるので、そこは心配です。</div></div>
+                  <div class="utt c"><div class="tm">35:12</div><div class="sp2">顧客・山田様</div><div class="tx">他社さんだと◯◯コーヒーさんからも提案をもらっていて、<mark>比較検討はしています</mark>。</div></div>
+                </div>
+                <div class="muted" id="trEmpty" style="text-align:center;padding:30px 0">上のエリアから音源をアップロードすると、ここに文字起こしが表示されます。</div>
+              </div>
+            </div>
+
+            <div class="card" id="needCard" style="display:none">
+              <div class="card-h"><h3>抽出されたニーズ・商談情報</h3><span class="sp"></span><button class="btn sm" onclick="toast('手動で修正できます（モック）')">✎ 修正</button></div>
+              <div class="card-b">
+                <div class="need"><div class="nh"><span class="tag a">課題</span><span class="nt">ペットボトル調達のコスト増</span></div><div class="nq">「正直コストがかさんでいて」（02:26）</div></div>
+                <div class="need"><div class="nh"><span class="tag a">課題</span><span class="nt">廃棄物削減・環境対応（役員指示）</span></div><div class="nq">「ゴミの量がすごくて、環境の観点でも役員から」（02:26）</div></div>
+                <div class="need"><div class="nh"><span class="tag a">課題</span><span class="nt">来客対応時の見栄え改善</span></div><div class="nq">「応接でお出しするお茶も見栄えがしない」（11:40）</div></div>
+                <div class="need" style="border-left-color:var(--brand)"><div class="nh"><span class="tag g">条件</span><span class="nt">予算：月額30万円以内（担当決裁ライン）</span></div><div class="nq">「30万円以内であれば私の決裁で通せます」（12:19）</div></div>
+                <div class="need" style="border-left-color:var(--brand)"><div class="nh"><span class="tag g">条件</span><span class="nt">規模：全社400名（本社180／工場2拠点220）</span></div></div>
+                <div class="need" style="border-left-color:#b45309"><div class="nh"><span class="tag" style="background:#fef3e2;color:#b45309">懸念</span><span class="nt">過去にサーバー導入失敗（メンテ負荷で放置）</span></div><div class="nq">「メンテナンスが面倒で結局使わなくなった」（28:33）</div></div>
+                <div class="need" style="border-left-color:#b45309"><div class="nh"><span class="tag" style="background:#fef3e2;color:#b45309">競合</span><span class="nt">◯◯コーヒーと比較検討中</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 提案資料生成 ============ -->
+      <section class="page" id="p-gen">
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-h"><h3>提案する商材を選択</h3><span class="sp"></span><span class="muted">AIが商談内容と商材DBを突き合わせてスコアリングしました</span></div>
+          <div class="card-b">
+            <div class="mt"><input type="checkbox" class="ck" checked>
+              <div><div class="mn">オフィス向け ティーサーバー Pro</div><div class="mr">「コスト増」「廃棄物削減」に直接対応。400名規模なら月額28.6万円で予算内に収まる</div></div>
+              <div class="score"><div class="sv">94%</div><div class="bar"><i style="width:94%"></i></div></div>
+            </div>
+            <div class="mt"><input type="checkbox" class="ck" checked>
+              <div><div class="mn">有機和紅茶シリーズ（来客用ギフトセット）</div><div class="mr">「来客時の見栄え」課題に対応。食品メーカーという業種の信頼性訴求とも親和性が高い</div></div>
+              <div class="score"><div class="sv">88%</div><div class="bar"><i style="width:88%"></i></div></div>
+            </div>
+            <div class="mt"><input type="checkbox" class="ck" checked>
+              <div><div class="mn">フルメンテナンス・サポートプラン</div><div class="mr">「過去のサーバー放置」という懸念の打ち消しに必須。月2回の定期訪問清掃込み</div></div>
+              <div class="score"><div class="sv">85%</div><div class="bar"><i style="width:85%"></i></div></div>
+            </div>
+            <div class="mt" style="opacity:.6"><input type="checkbox" class="ck">
+              <div><div class="mn">カフェ開業支援パッケージ</div><div class="mr">商談内で該当するニーズは検出されませんでした</div></div>
+              <div class="score"><div class="sv" style="color:var(--sub)">12%</div><div class="bar"><i style="width:12%;background:#c3c9cf"></i></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <h3>Genspark で資料を生成</h3>
+            <span class="sp"></span>
+            <div class="segwrap" id="seg">
+              <button class="on" data-m="manual">パターンA：手動で受け渡し</button>
+              <button data-m="api">パターンB：API自動連携</button>
+            </div>
+          </div>
+
+          <!-- パターンA -->
+          <div class="card-b" id="mManual">
+            <div class="note" style="margin-bottom:14px"><b>パターンA：システムがプロンプトを組み立て、Gensparkには人が貼り付ける</b>
+              API連携なしで今すぐ始められる構成です。商材DBの最新情報＋商談から抽出したニーズを、Gensparkのスライド生成用プロンプトとして自動整形します。営業はコピーして貼るだけ。</div>
+            <label class="f">自動生成されたプロンプト（商材DB＋商談解析から組み立て）</label>
+            <textarea class="promptbox" readonly id="prompt"># 依頼
+以下の条件で、顧客向けの提案スライドを10ページで作成してください。
+トーン：誠実・落ち着いた・信頼感重視／和のテイスト。ブランドカラー #0f7b6c。
+
+# 提案先
+株式会社ミナトフーズ（食品メーカー）／ 全社400名（本社180名・工場2拠点220名）
+商談日：2026-07-15（初回ヒアリング）／ 担当：山田様（月額30万円まで決裁権あり）
+
+# 顧客の課題（商談音源から抽出・発言時刻付き）
+1. ペットボトル調達コストの増加（02:26「正直コストがかさんでいて」）
+2. 廃棄物削減・環境対応を役員から指示されている（02:26）
+3. 来客・応接時のお茶の見栄えが悪い（11:40）
+
+# 必ず織り込む制約
+- 予算：月額30万円以内に必ず収める（超えると役員会待ちで9月まで失注リスク）
+- 懸念の打ち消し：過去にサーバーを導入したがメンテ負荷で放置した経験あり（28:33）
+  → 「手間ゼロ」を前面に。定期訪問メンテを必ず1枚使って説明すること
+- 競合：◯◯コーヒーと比較検討中 → 比較表を必ず入れる
+
+# 提案商材（商材DB v2.4 / 2026-07-10時点の最新情報）
+## 1. オフィス向け ティーサーバー Pro
+  価格：月額 620円/人（400名＝248,000円）＋初期設置費 無料キャンペーン中
+  特徴：ペットボトル比で年間コスト▲34%／廃棄プラ▲92%／全自動洗浄機能
+  実績：食品メーカーA社（350名）で年間420万円削減、CO2排出▲18%
+## 2. 有機和紅茶シリーズ（来客用ギフトセット）
+  価格：1セット 3,800円／月20セット想定＝76,000円
+  特徴：国産有機JAS認証／化粧箱付き／自社茶園からの一貫生産
+  実績：来客時の企業ブランド評価アンケートで満足度92%
+## 3. フルメンテナンス・サポートプラン
+  価格：サーバー契約に含む（無償）
+  特徴：月2回の定期訪問清掃・消耗品自動補充・故障時48時間以内交換
+  実績：導入企業の継続率 97.4%
+
+# 構成指定
+P1 表紙 / P2 貴社の課題整理（3つの課題を顧客の言葉で） / P3 提案サマリー
+P4-5 ティーサーバーPro（コスト削減シミュレーション：現状 vs 導入後の数値グラフ）
+P6 環境インパクト（廃棄プラ削減量を可視化） / P7 来客対応（和紅茶シリーズ）
+P8 「今回は放置させません」＝メンテナンス体制 / P9 競合比較表
+P10 御見積・導入スケジュール（合計 324,000円 → 和紅茶を隔月にし 月額286,000円で予算内に着地）</textarea>
+            <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+              <button class="btn pri" onclick="toast('プロンプトをコピーしました')">⧉ プロンプトをコピー</button>
+              <button class="btn" onclick="toast('Genspark を別タブで開きます（モック）')">↗ Genspark を開く</button>
+              <button class="btn" onclick="toast('商材DBの添付PDFをZIPでダウンロードします（モック）')">⤓ 参照資料をまとめてDL</button>
+              <span class="muted" style="margin-left:auto">生成された資料は「生成履歴」に手動で登録できます</span>
+            </div>
+          </div>
+
+          <!-- パターンB -->
+          <div class="card-b" id="mApi" style="display:none">
+            <div class="note g" style="margin-bottom:14px"><b>パターンB：ボタン1つでGensparkが生成 → システムに資料が戻る</b>
+              営業の手作業がゼロになる構成です。※ Genspark側のAPI提供状況・利用プランの確認が別途必要になります。実現できない場合はパターンAで運用し、後から差し替え可能な設計にしておくのが安全です。</div>
+            <div class="grid2">
+              <div>
+                <div class="fr"><label class="f">出力形式</label><select class="in"><option>PowerPoint（.pptx）</option><option>PDF</option><option>Googleスライド</option></select></div>
+                <div class="fr"><label class="f">スライド枚数</label><select class="in"><option>10ページ（標準提案）</option><option>5ページ（サマリー版）</option><option>20ページ（詳細提案）</option></select></div>
+                <div class="fr"><label class="f">デザインテンプレート</label><select class="in"><option>ティータイム標準（和・グリーン）</option><option>シンプル・モノトーン</option><option>プレミアム（役員提出用）</option></select></div>
+                <button class="btn acc" style="width:100%" onclick="runGen()" id="genBtn">✦ Genspark で提案資料を生成する</button>
+              </div>
+              <div>
+                <label class="f">生成ステータス</label>
+                <div class="steps" id="gsteps">
+                  <div class="st" data-s="1"><div class="sc">1</div><div><div class="sl">プロンプト送信</div><div class="sd">商材DB＋商談解析データを構造化して送信</div></div></div>
+                  <div class="st" data-s="2"><div class="sc">2</div><div><div class="sl">Genspark でスライド生成</div><div class="sd">構成案作成 → 本文・図表の生成</div></div></div>
+                  <div class="st" data-s="3"><div class="sc">3</div><div><div class="sl">商材データの整合チェック</div><div class="sd">価格・実績値が商材DBと一致するか自動検証</div></div></div>
+                  <div class="st" data-s="4"><div class="sc">4</div><div><div class="sl">ファイル取り込み・履歴登録</div><div class="sd">.pptx をシステムに保存</div></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="genResult" style="display:none">
+              <div class="hr"></div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                <h3 style="font-size:14px;font-weight:700">生成結果</h3><span class="tag g">10ページ ・ 2分48秒で生成</span>
+                <span class="sp" style="margin-left:auto"></span>
+                <button class="btn sm" onclick="toast('プレビューを開きます（モック）')">プレビュー</button>
+                <button class="btn sm pri" onclick="toast('ミナトフーズ様_ご提案書_20260716.pptx をダウンロード（モック）')">⤓ .pptx をダウンロード</button>
+              </div>
+              <div class="slides">
+                <div class="sl2"><div class="sp3">表紙</div><div class="sc2"><b>P1</b>株式会社ミナトフーズ様 ご提案書</div></div>
+                <div class="sl2"><div class="sp3">課題整理<br>3項目</div><div class="sc2"><b>P2</b>貴社が抱える3つの課題</div></div>
+                <div class="sl2"><div class="sp3">グラフ<br>コスト比較</div><div class="sc2"><b>P4</b>年間420万円のコスト削減</div></div>
+                <div class="sl2"><div class="sp3">比較表</div><div class="sc2"><b>P9</b>他社サービスとの比較</div></div>
+              </div>
+              <div class="note g" style="margin-top:12px"><b>✓ 整合チェック：問題なし</b>資料内の価格・実績数値はすべて商材DB v2.4（2026-07-10更新）と一致しています。合計月額 286,000円 は顧客の決裁ライン30万円以内に収まっています。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 履歴 ============ -->
+      <section class="page" id="p-hist">
+        <div class="card">
+          <div class="card-h"><h3>提案資料の生成履歴</h3><span class="sp"></span><select class="in" style="width:150px"><option>全営業担当</option><option>田中 浩樹</option></select></div>
+          <div class="card-b" style="padding:0">
+            <table>
+              <thead><tr><th>顧客</th><th>提案商材</th><th>生成方法</th><th>担当</th><th>生成日</th><th>結果</th><th></th></tr></thead>
+              <tbody>
+                <tr class="clk"><td class="pname">株式会社ミナトフーズ<small>初回商談ベース</small></td><td class="muted">ティーサーバーPro 他2件</td><td><span class="tag a">API自動</span></td><td class="muted">田中</td><td class="muted">2026-07-16</td><td><span class="tag gray">提出前</span></td><td><button class="btn sm">開く</button></td></tr>
+                <tr class="clk"><td class="pname">グリーンリーフ商事<small>2回目商談ベース</small></td><td class="muted">カフェ開業支援パッケージ</td><td><span class="tag">手動</span></td><td class="muted">佐藤</td><td class="muted">2026-07-14</td><td><span class="tag g">受注</span></td><td><button class="btn sm">開く</button></td></tr>
+                <tr class="clk"><td class="pname">大和ホテルズ<small>初回商談ベース</small></td><td class="muted">有機和紅茶シリーズ 他1件</td><td><span class="tag a">API自動</span></td><td class="muted">田中</td><td class="muted">2026-07-12</td><td><span class="tag gray">検討中</span></td><td><button class="btn sm">開く</button></td></tr>
+                <tr class="clk"><td class="pname">株式会社サンライズ<small>クロージング</small></td><td class="muted">ティーサーバーPro</td><td><span class="tag a">API自動</span></td><td class="muted">鈴木</td><td class="muted">2026-07-08</td><td><span class="tag g">受注</span></td><td><button class="btn sm">開く</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:10px">※ 受注／失注の結果を記録しておくと、「どの訴求が刺さったか」を商材DBの改善に還元できます。</p>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ 商材詳細モーダル ============ -->
+<div class="mask" id="mask" onclick="if(event.target===this)closeM()">
+  <div class="modal">
+    <div class="m-h"><h3 id="mTitle">オフィス向け ティーサーバー Pro</h3><span class="tag g" id="mVer">v2.4</span><button class="x" onclick="closeM()">×</button></div>
+    <div class="tabs" id="mtabs">
+      <button class="on" data-t="t1">基本情報</button>
+      <button data-t="t2">訴求ポイント・想定顧客</button>
+      <button data-t="t3">添付資料</button>
+      <button data-t="t4">更新履歴</button>
+    </div>
+    <div class="m-b">
+      <div class="tp on" id="t1">
+        <div class="grid2">
+          <div class="fr"><label class="f">商材名</label><input class="in" value="オフィス向け ティーサーバー Pro"></div>
+          <div class="fr"><label class="f">カテゴリ</label><select class="in"><option>機器</option><option>茶葉</option><option>サービス</option></select></div>
+        </div>
+        <div class="fr"><label class="f">概要</label><textarea class="in" rows="2">オフィスに設置する全自動ティーサーバー。ペットボトル調達を置き換え、コストと廃棄プラスチックを同時に削減する。全自動洗浄機能により日常メンテナンスが不要。</textarea></div>
+        <div class="grid2">
+          <div class="fr"><label class="f">価格</label><input class="in" value="月額 620円/人（最低50名〜）"></div>
+          <div class="fr"><label class="f">初期費用</label><input class="in" value="無料（2026年9月末までキャンペーン）"></div>
+        </div>
+        <div class="fr"><label class="f">特徴（1行1項目・提案資料の箇条書きにそのまま使われます）</label>
+          <textarea class="in" rows="4">ペットボトル比で年間コスト▲34%
+廃棄プラスチック▲92%
+全自動洗浄機能で日常メンテナンス不要
+15種類の茶葉から選択可・毎月入替可能</textarea></div>
+      </div>
+
+      <div class="tp" id="t2">
+        <div class="fr"><label class="f">想定顧客</label><input class="in" value="従業員50名以上のオフィス／製造業・食品メーカー／SDGs・環境目標を掲げる企業"></div>
+        <div class="fr"><label class="f">刺さる訴求ポイント（課題キーワードと紐づけ）</label>
+          <div style="border:1px solid var(--line);border-radius:8px;padding:4px">
+            <table style="font-size:12.5px">
+              <thead><tr><th>顧客の課題キーワード</th><th>返す訴求</th><th style="width:30px"></th></tr></thead>
+              <tr><td><span class="tag a">コスト・経費削減</span></td><td>年間コスト▲34%／400名規模で年420万円削減の実績</td><td><button class="btn sm" onclick="toast('削除（モック）')">×</button></td></tr>
+              <tr><td><span class="tag a">環境・SDGs・ゴミ</span></td><td>廃棄プラ▲92%・CO2▲18%。役員報告用のレポートも提供</td><td><button class="btn sm" onclick="toast('削除（モック）')">×</button></td></tr>
+              <tr><td><span class="tag a">メンテ負荷・過去の失敗</span></td><td>全自動洗浄＋月2回の訪問メンテで手間ゼロ。継続率97.4%</td><td><button class="btn sm" onclick="toast('削除（モック）')">×</button></td></tr>
+              <tr><td colspan="3" style="border:none"><button class="btn sm" onclick="toast('訴求ポイントを追加（モック）')">＋ 訴求ポイントを追加</button></td></tr>
+            </table>
+          </div>
+          <p class="muted" style="margin-top:6px">※ ここで登録したキーワードに商談音源がヒットすると、この商材が自動でマッチング候補に上がります。</p>
+        </div>
+        <div class="fr"><label class="f">競合比較</label>
+          <textarea class="in" rows="3">◯◯コーヒー社：コーヒー主体で茶葉の選択肢が3種のみ。清掃は自社対応が必要。
+△△サーバー社：初期費用12万円が必要。茶葉の月次入替に非対応。</textarea></div>
+        <div class="fr"><label class="f">導入事例・実績</label>
+          <textarea class="in" rows="3">食品メーカーA社（350名）：年間420万円のコスト削減、CO2排出▲18%
+物流B社（1,200名・5拠点）：全拠点導入で廃棄プラ年間2.1t削減
+継続率：97.4%（2025年度実績）</textarea></div>
+      </div>
+
+      <div class="tp" id="t3">
+        <div class="file"><div class="fico pdf">PDF</div><div><div class="fn">ティーサーバーPro_製品パンフレット_v2.4.pdf</div><div class="fm">4.2MB ・ 2026-07-10 更新 ・ 田中</div></div><div class="fa"><button class="btn sm" onclick="toast('プレビュー（モック）')">表示</button><button class="btn sm" onclick="toast('新しいファイルに差し替えます（モック）')">差し替え</button></div></div>
+        <div class="file"><div class="fico ppt">PPT</div><div><div class="fn">導入事例集_食品メーカーA社.pptx</div><div class="fm">8.7MB ・ 2026-07-10 更新 ・ 田中</div></div><div class="fa"><button class="btn sm" onclick="toast('プレビュー（モック）')">表示</button><button class="btn sm" onclick="toast('差し替え（モック）')">差し替え</button></div></div>
+        <div class="file"><div class="fico xls">XLS</div><div><div class="fn">コスト削減シミュレーション_計算表.xlsx</div><div class="fm">240KB ・ 2026-06-02 更新 ・ 佐藤</div></div><div class="fa"><button class="btn sm" onclick="toast('プレビュー（モック）')">表示</button><button class="btn sm" onclick="toast('差し替え（モック）')">差し替え</button></div></div>
+        <div class="file" style="border-style:dashed;justify-content:center;color:var(--sub);cursor:pointer" onclick="toast('ファイルを追加（モック）')">＋ 資料ファイルを追加（PDF / PPTX / XLSX / DOCX）</div>
+        <div class="note" style="margin-top:12px"><b>ⓘ 添付資料は提案資料生成時にどう使われるか</b>アップロードしたPDF/PPTの中身はAIが読み取り、Gensparkへ渡すプロンプトの根拠情報として使われます。パンフレットを差し替えるだけで、以降の提案資料の内容が自動で最新になります。</div>
+      </div>
+
+      <div class="tp" id="t4">
+        <div class="hist">
+          <div class="hi"><div class="ht">v2.4 ・ 価格改定と導入事例の追加</div><div class="hm">2026-07-10 14:22 ・ 田中 浩樹</div><div class="hc">価格：月額650円/人 → <b>620円/人</b>に変更<br>導入事例に「物流B社（1,200名）」を追加<br>パンフレットPDFを v2.4 に差し替え</div></div>
+          <div class="hi old"><div class="ht">v2.3 ・ 訴求ポイントの追加</div><div class="hm">2026-05-18 09:41 ・ 佐藤 恵</div><div class="hc">「メンテ負荷・過去の失敗」の課題キーワードと訴求を追加（失注分析からの反映）</div></div>
+          <div class="hi old"><div class="ht">v2.2 ・ 初期費用キャンペーン反映</div><div class="hm">2026-04-01 11:03 ・ 田中 浩樹</div><div class="hc">初期費用 12万円 → 無料（キャンペーン）</div></div>
+          <div class="hi old"><div class="ht">v1.0 ・ 新規登録</div><div class="hm">2025-11-12 ・ 鈴木 大輔</div></div>
+        </div>
+        <p class="muted" style="margin-top:8px">※ 過去バージョンの商材情報に戻すこともできます。「v2.3時点の情報で作った資料」の再現も可能です。</p>
+      </div>
+    </div>
+    <div class="m-f">
+      <span class="muted">最終更新：2026-07-10 14:22（田中 浩樹）</span>
+      <span style="margin-left:auto"></span>
+      <button class="btn" onclick="closeM()">キャンセル</button>
+      <button class="btn pri" onclick="closeM();toast('商材情報を更新しました。次回以降の提案資料生成に反映されます')">更新を保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUCTS=[
+ {n:'オフィス向け ティーサーバー Pro',d:'全自動ティーサーバー。ペットボトル調達を置き換え',c:'機器',t:'50名以上のオフィス／製造業',f:3,u:'2026-07-10',w:1},
+ {n:'有機和紅茶シリーズ',d:'国産有機JAS認証・化粧箱付きギフトセット',c:'茶葉',t:'来客の多い企業／ギフト需要',f:2,u:'2026-07-10',w:0},
+ {n:'フルメンテナンス・サポートプラン',d:'月2回の定期訪問清掃・消耗品自動補充',c:'サービス',t:'サーバー導入企業全般',f:1,u:'2026-06-20',w:0},
+ {n:'カフェ開業支援パッケージ',d:'内装・機器・茶葉調達・研修までの一括支援',c:'サービス',t:'飲食業・小売業の新規出店',f:4,u:'2026-05-30',w:0},
+ {n:'業務用 玉露・煎茶（茶葉卸）',d:'自社茶園からの一貫生産・大口卸',c:'茶葉',t:'ホテル／旅館／飲食チェーン',f:2,u:'2026-04-15',w:0},
+ {n:'ティーペアリング研修プログラム',d:'接客スタッフ向けの茶葉知識・提供技術研修',c:'サービス',t:'ホテル／高級飲食店',f:1,u:'2026-03-02',w:0},
+];
+const TITLES={dash:['ダッシュボード','商材DBの状態と直近の提案資料生成状況'],db:['商材データベース','商材情報・訴求ポイント・資料ファイルを一元管理。ここを更新すれば提案資料に自動反映されます'],rec:['商談音源・解析','録音をアップロードすると文字起こし・ニーズ抽出・商材マッチングまで自動で行います'],gen:['提案資料生成','Genspark を使って顧客専用の提案資料を作成します'],hist:['生成履歴','過去に生成した提案資料と受注結果']};
+
+// 商材テーブル描画
+document.getElementById('ptb').innerHTML=PRODUCTS.map((p,i)=>`
+<tr class="clk" onclick="openM(${i})">
+  <td class="pname">${p.n}<small>${p.d}</small></td>
+  <td><span class="tag">${p.c}</span></td>
+  <td class="muted" style="font-size:12px">${p.t}</td>
+  <td class="muted">${p.f}件</td>
+  <td class="muted">${p.u} ${p.w?'<span class="tag a" style="margin-left:4px">要更新</span>':''}</td>
+  <td><button class="btn sm">編集</button></td>
+</tr>`).join('');
+
+// ナビ
+function go(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  document.getElementById('ttl').textContent=TITLES[p][0];
+  document.getElementById('sub').textContent=TITLES[p][1];
+  document.querySelector('.body').scrollTop=0;window.scrollTo(0,0);
+}
+document.getElementById('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)};
+
+// モーダル
+function openM(i){
+  const p=PRODUCTS[i];
+  document.getElementById('mTitle').textContent=p.n;
+  document.getElementById('mask').classList.add('on');
+}
+function closeM(){document.getElementById('mask').classList.remove('on')}
+document.getElementById('mtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#mtabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tp').forEach(x=>x.classList.toggle('on',x.id===b.dataset.t));};
+
+// トグル
+document.getElementById('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('mManual').style.display=b.dataset.m==='manual'?'':'none';
+  document.getElementById('mApi').style.display=b.dataset.m==='api'?'':'none';};
+
+// 解析シミュレーション
+let busy=false;
+function runSteps(id,done){
+  const sts=[...document.querySelectorAll('#'+id+' .st')];
+  sts.forEach(s=>s.className='st');let i=0;
+  (function nx(){
+    if(i>0)sts[i-1].className='st done';
+    if(i>=sts.length){done&&done();busy=false;return}
+    sts[i].className='st run';i++;setTimeout(nx,900+Math.random()*500);
+  })();
+}
+function runAnalyze(){
+  if(busy)return;busy=true;
+  document.getElementById('goGen').disabled=true;
+  document.getElementById('stTag').style.display='none';
+  document.getElementById('trBox').style.display='none';
+  document.getElementById('trEmpty').style.display='';
+  document.getElementById('needCard').style.display='none';
+  toast('meeting_minato_0715.m4a をアップロードしました');
+  runSteps('steps',()=>{
+    document.getElementById('trEmpty').style.display='none';
+    document.getElementById('trBox').style.display='';
+    document.getElementById('trHint').textContent='話者分離済み・42分18秒';
+    document.getElementById('needCard').style.display='';
+    document.getElementById('stTag').style.display='';
+    document.getElementById('goGen').disabled=false;
+    toast('解析が完了しました。7件のニーズ・条件を抽出しました');
+  });
+}
+function runGen(){
+  if(busy)return;busy=true;
+  const b=document.getElementById('genBtn');b.disabled=true;b.textContent='生成中…';
+  document.getElementById('genResult').style.display='none';
+  runSteps('gsteps',()=>{
+    document.getElementById('genResult').style.display='';
+    b.disabled=false;b.textContent='✦ Genspark で提案資料を生成する';
+    toast('提案資料の生成が完了しました');
+  });
+}
+// トースト
+let tt;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+</script>
+</body>
+</html>
